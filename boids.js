@@ -133,13 +133,11 @@ window.addEventListener("resize", ajustarTamanhoCanvas);
 // Controle do tamanduá com mouse ou toque
 let arrastando = false;
 
-function moverTamandua(e) {
-  e.preventDefault();
-
+function moverTamandua(x, y) {
   const rect = canvas.getBoundingClientRect();
 
-  const novoX = (e.clientX - rect.left) * (canvas.width / rect.width);
-  const novoY = (e.clientY - rect.top) * (canvas.height / rect.height);
+  const novoX = (x - rect.left) * (canvas.width / rect.width);
+  const novoY = (y - rect.top) * (canvas.height / rect.height);
 
   mouse.vx = novoX - mouse.x;
 
@@ -151,25 +149,24 @@ function moverTamandua(e) {
   mouse.dentroDaTela = true;
 }
 
-canvas.addEventListener("pointerdown", (e) => {
-  arrastando = true;
-  canvas.setPointerCapture(e.pointerId);
-  moverTamandua(e);
+// Mouse
+canvas.addEventListener("mousemove", (e) => {
+  moverTamandua(e.clientX, e.clientY);
 });
 
-canvas.addEventListener("pointermove", (e) => {
-  if (e.pointerType === "mouse" || arrastando) {
-    moverTamandua(e);
-  }
-});
+// Toque inicial
+canvas.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  const toque = e.touches[0];
+  moverTamandua(toque.clientX, toque.clientY);
+}, { passive: false });
 
-canvas.addEventListener("pointerup", () => {
-  arrastando = false;
-});
-
-canvas.addEventListener("pointercancel", () => {
-  arrastando = false;
-});
+// Dedo deslizando
+canvas.addEventListener("touchmove", (e) => {
+  e.preventDefault();
+  const toque = e.touches[0];
+  moverTamandua(toque.clientX, toque.clientY);
+}, { passive: false });
 
 
 function limitarVetor(vx, vy, maximo) {
