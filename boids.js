@@ -2,15 +2,10 @@ const canvas = document.getElementById("tela");
 const ctx = canvas.getContext("2d");
 
 function ajustarTamanhoCanvas() {
-  const mobile = window.innerWidth <= 768;
+  const rect = canvas.getBoundingClientRect();
 
-  if (mobile) {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight * 0.55;
-  } else {
-    canvas.width = window.innerWidth - 560;
-    canvas.height = window.innerHeight;
-  }
+  canvas.width = Math.round(rect.width);
+  canvas.height = Math.round(rect.height);
 }
 
 ajustarTamanhoCanvas();
@@ -124,12 +119,26 @@ const mouse = {
   olhandoDireita: true,
 };
 
-canvas.addEventListener("mousemove", (e) => {
+
+function ajustarTamanhoCanvas() {
   const rect = canvas.getBoundingClientRect();
-  const novoX = e.clientX - rect.left;
-  const novoY = e.clientY - rect.top;
+
+  canvas.width = Math.round(rect.width);
+  canvas.height = Math.round(rect.height);
+}
+
+ajustarTamanhoCanvas();
+window.addEventListener("resize", ajustarTamanhoCanvas);
+
+// Controle do tamanduá com mouse ou toque
+canvas.addEventListener("pointermove", (e) => {
+  const rect = canvas.getBoundingClientRect();
+
+  const novoX = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const novoY = (e.clientY - rect.top) * (canvas.height / rect.height);
 
   mouse.vx = novoX - mouse.x;
+
   if (mouse.vx > 0.5) mouse.olhandoDireita = true;
   if (mouse.vx < -0.5) mouse.olhandoDireita = false;
 
@@ -138,9 +147,10 @@ canvas.addEventListener("mousemove", (e) => {
   mouse.dentroDaTela = true;
 });
 
-canvas.addEventListener("mouseleave", () => {
+canvas.addEventListener("pointerleave", () => {
   mouse.dentroDaTela = false;
 });
+
 
 function limitarVetor(vx, vy, maximo) {
   const magSq = vx * vx + vy * vy;
