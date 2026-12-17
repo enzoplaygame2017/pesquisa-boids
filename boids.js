@@ -2,9 +2,17 @@ const canvas = document.getElementById("tela");
 const ctx = canvas.getContext("2d");
 
 function ajustarTamanhoCanvas() {
-  canvas.width = window.innerWidth - 560; // Desconta os dois painéis de 280px
-  canvas.height = window.innerHeight;
+  const mobile = window.innerWidth <= 768;
+
+  if (mobile) {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight * 0.55;
+  } else {
+    canvas.width = window.innerWidth - 560;
+    canvas.height = window.innerHeight;
+  }
 }
+
 ajustarTamanhoCanvas();
 window.addEventListener("resize", ajustarTamanhoCanvas);
 
