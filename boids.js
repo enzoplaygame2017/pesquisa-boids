@@ -131,7 +131,11 @@ ajustarTamanhoCanvas();
 window.addEventListener("resize", ajustarTamanhoCanvas);
 
 // Controle do tamanduá com mouse ou toque
-canvas.addEventListener("pointermove", (e) => {
+let arrastando = false;
+
+function moverTamandua(e) {
+  e.preventDefault();
+
   const rect = canvas.getBoundingClientRect();
 
   const novoX = (e.clientX - rect.left) * (canvas.width / rect.width);
@@ -145,10 +149,26 @@ canvas.addEventListener("pointermove", (e) => {
   mouse.x = novoX;
   mouse.y = novoY;
   mouse.dentroDaTela = true;
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  arrastando = true;
+  canvas.setPointerCapture(e.pointerId);
+  moverTamandua(e);
 });
 
-canvas.addEventListener("pointerleave", () => {
-  mouse.dentroDaTela = false;
+canvas.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "mouse" || arrastando) {
+    moverTamandua(e);
+  }
+});
+
+canvas.addEventListener("pointerup", () => {
+  arrastando = false;
+});
+
+canvas.addEventListener("pointercancel", () => {
+  arrastando = false;
 });
 
 
