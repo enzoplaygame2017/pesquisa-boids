@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pesquisa de Boids - Simulador Completo</title>
+    <style>
+      body {
+        margin: 0;
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+        font-family: sans-serif;
+      }
+
+      canvas {
+        display: block;
+        background: #f4f4f4;
+        cursor: none; /* Esconde o ponteiro padrão para aparecer o tamanduá */
+      }
+
+      .painel {
+        width: 280px;
+        background: #222;
+        color: white;
+        padding: 20px;
+        box-sizing: border-box;
+        overflow-y: auto;
+      }
+
+      h3 {
+        margin-top: 0;
+        border-bottom: 1px solid #444;
+        padding-bottom: 10px;
+      }
+
+      .controle {
+        margin: 8px 0;
+      }
+
+      .controle label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        cursor: pointer;
+      }
+
+      .checkbox-controle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        margin-top: 0px;
+        padding: 12px 0;
+        border-top: 1px solid #444;
+        margin-bottom: 0;
+        border-bottom: 1px solid #444;
+        cursor: pointer;
+      }
+
+      button {
+        width: 49%;
+        border-radius: 50px;
+        background-color: rgb(0, 100, 255);
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="painel">
+      <h3>Predefinições</h3>
+      <button onclick="aplicarPreset('cardume')">🐟 Cardume</button>
+      <button onclick="aplicarPreset('passaros')">🐦 Pássaros</button>
+      <button onclick="aplicarPreset('formigas')">🐜 Formigas</button>
+      <button onclick="aplicarPreset('enxame')">🐝 Enxame</button>
+      <button onclick="aplicarPreset('redemoinho')">🌀 Redemoinho</button>
+      <button onclick="aplicarPreset('multidao')">🚶 Multidão</button>
+
+      <h3 style="margin-top: 25px">Métricas em Tempo Real</h3>
+
+      <div class="controle">
+        <label>Polarização (Ordem): <span id="met-pol">0%</span></label>
+        <div
+          style="
+            background: #444;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+          "
+        >
+          <div
+            id="barra-pol"
+            style="
+              background: #2a9d8f;
+              width: 0%;
+              height: 100%;
+              transition: width 0.1s;
+            "
+          ></div>
+        </div>
+      </div>
+
+      <div class="controle">
+        <label>Dispersão Global: <span id="met-disp">0 px</span></label>
+      </div>
+
+      <div class="controle">
+        <label>Vizinhos por Boid: <span id="met-viz">0.0</span></label>
+      </div>
+
+      <div class="controle">
+        <label>Desempenho: <span id="met-fps">60 FPS</span></label>
+      </div>
+    </div>
+    <canvas id="tela"></canvas>
+
+    <div class="painel">
+      <h3>Laboratório de Boids</h3>
+
+      <div class="controle">
+        <label>Quantidade: <span id="val-qtd">80</span></label>
+        <input type="range" id="slider-qtd" min="1" max="300" value="80" />
+      </div>
+
+      <div class="controle">
+        <label>Velocidade: <span id="val-vel">3.0</span></label>
+        <input
+          type="range"
+          id="slider-vel"
+          min="0.0"
+          max="8"
+          step="0.5"
+          value="3.0"
+        />
+      </div>
+
+      <div class="controle">
+        <label>Tamanho: <span id="val-tam">5</span></label>
+        <input type="range" id="slider-tam" min="3" max="25" value="5" />
+      </div>
+
+      <div class="controle">
+        <label>Raio de Visão: <span id="val-visao">70</span></label>
+        <input type="range" id="slider-visao" min="15" max="200" value="70" />
+      </div>
+
+      <div class="controle">
+        <label>Alinhamento: <span id="val-ali">1.0</span></label>
+        <input
+          type="range"
+          id="slider-ali"
+          min="0"
+          max="3"
+          step="0.1"
+          value="1.0"
+        />
+      </div>
+
+      <div class="controle">
+        <label>Coesão: <span id="val-coe">1.0</span></label>
+        <input
+          type="range"
+          id="slider-coe"
+          min="0"
+          max="3"
+          step="0.1"
+          value="1.0"
+        />
+      </div>
+
+      <div class="controle">
+        <label>Separação: <span id="val-sep">1.5</span></label>
+        <input
+          type="range"
+          id="slider-sep"
+          min="0"
+          max="4"
+          step="0.1"
+          value="1.5"
+        />
+      </div>
+
+      <div class="controle">
+        <label>Fuga do Tamanduá: <span id="val-medo">4.0</span></label>
+        <input
+          type="range"
+          id="slider-medo"
+          min="0"
+          max="8"
+          step="0.5"
+          value="4.0"
+        />
+      </div>
+
+      <label class="checkbox-controle">
+        <input type="checkbox" id="check-debug" checked />
+        Mostrar visão e centro (1 boid)
+      </label>
+
+      <label class="checkbox-controle">
+        <input type="checkbox" id="check-predador" checked />
+        Tamanduá no mouse
+      </label>
+
+      <div class="controle">
+        <label>Atração Feromônio: <span id="val-fero">1.2</span></label>
+        <input
+          type="range"
+          id="slider-fero"
+          min="0"
+          max="4"
+          step="0.1"
+          value="1.2"
+        />
+      </div>
+
+      <label class="checkbox-controle">
+        <input type="checkbox" id="check-fero" checked />
+        Mostrar trilha de feromônios
+      </label>
+    </div>
+
+    <script src="boids.js"></script>
+  </body>
+</html>
